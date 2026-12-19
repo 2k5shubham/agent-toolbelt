@@ -56,6 +56,9 @@ def validate(dirs, *, check_rules=True):
             except UnicodeDecodeError:
                 err(d.name, "rule.mdc is not valid UTF-8")
                 continue
+            except OSError as e:
+                err(d.name, f"rule.mdc: {e}")
+                continue
             if content != render_cursor_rule(meta, body):
                 err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
 
