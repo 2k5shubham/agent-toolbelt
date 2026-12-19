@@ -212,6 +212,21 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertEqual(list(elsewhere.iterdir()), [])
 
+    def test_cursor_installs_only_selected_rules(self):
+        with tempfile.TemporaryDirectory() as temp:
+            names = ("code-review", "commit-message")
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "cursor", *names],
+                cwd=temp, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rules = Path(temp) / ".cursor" / "rules"
+            self.assertEqual({path.name for path in rules.iterdir()},
+                             {f"{name}.mdc" for name in names})
+            for name in names:
+                self.assertEqual((rules / f"{name}.mdc").read_bytes(),
+                                 (ROOT / "skills" / name / "rule.mdc").read_bytes(), name)
+
     def test_cursor_install_from_project_path_with_spaces(self):
         with tempfile.TemporaryDirectory() as temp:
             project = Path(temp) / "my project"
