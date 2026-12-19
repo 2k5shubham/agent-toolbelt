@@ -7,15 +7,14 @@ Browse [good first issues](https://github.com/metraflaxtech-png/agent-toolbelt/l
 
 1. Fork and clone the repo.
 2. Create `skills/<your-skill-name>/SKILL.md` (kebab-case, e.g. `api-design-review`).
-3. Generate the Cursor rule and validate:
+3. Validate the skill and regenerate its rule:
    ```bash
-   python3 scripts/build_cursor_rules.py
-   python3 scripts/validate_skills.py
+   python3 scripts/validate_skills.py --refresh
    ```
 4. Add a row to the table in `README.md`.
 5. Open a pull request. CI runs the same validation.
 
-No dependencies are needed: the scripts use only the Python 3 standard library.
+No dependencies are needed: the scripts use only the Python 3 standard library. For script changes, run `python3 -m unittest discover -s tests`. To check rules without changing files, omit `--refresh`.
 
 ## Skill template
 
@@ -53,7 +52,7 @@ The exact format the agent should report in.
 - Starts with `---` frontmatter containing `name` and `description`.
 - `name` is kebab-case and equals the folder name.
 - `description` is 20-1024 characters.
-- `rule.mdc` is generated; never edit it by hand. Re-run `scripts/build_cursor_rules.py`.
+- `rule.mdc` is generated; never edit it by hand. Re-run `python3 scripts/validate_skills.py --refresh`.
 
 ## Improving existing skills
 
