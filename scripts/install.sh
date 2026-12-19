@@ -5,6 +5,24 @@
 # With no skill names, installs all of them.
 set -euo pipefail
 
+usage() {
+  cat <<EOF
+usage: $0 claude|cursor [skill ...] [--project]
+
+Install agent-toolbelt skills.
+  claude    ~/.claude/skills (or ./.claude/skills with --project)
+  cursor    ./.cursor/rules (run inside your project)
+
+With no skill names, installs all skills.
+--project selects a local install for the claude target.
+EOF
+}
+
+if [ "${1:-}" = "--help" ]; then
+  usage
+  exit 0
+fi
+
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 target="${1:-}"; shift || true
 project=0

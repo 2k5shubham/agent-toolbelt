@@ -291,6 +291,19 @@ class BuildCursorRulesImportTests(unittest.TestCase):
 
 @unittest.skipUnless(os.name == "posix", "installer requires Bash")
 class InstallerTests(unittest.TestCase):
+    def test_help_prints_usage_without_writing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "--help"],
+                cwd=temp, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("usage:", result.stdout)
+            self.assertIn("all skills", result.stdout)
+            self.assertIn("--project", result.stdout)
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
     def test_reinstall_preserves_existing_files(self):
         with tempfile.TemporaryDirectory() as temp:
             skill = Path(temp) / ".claude" / "skills" / "code-review"
