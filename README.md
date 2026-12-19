@@ -144,6 +144,7 @@ Thanks to everyone who has had a pull request merged.
 - [@Ganeshredd](https://github.com/Ganeshredd)
 - [@ImagineNotChetng](https://github.com/ImagineNotChetng)
 - [@limeefun](https://github.com/limeefun)
+- [@musaaak](https://github.com/musaaak)
 - [@respawnsaad](https://github.com/respawnsaad)
 - [@s1reyash](https://github.com/s1reyash)
 - [@SatriaBagusNurhadianto](https://github.com/SatriaBagusNurhadianto)
