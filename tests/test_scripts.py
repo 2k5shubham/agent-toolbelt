@@ -58,6 +58,31 @@ class ValidatorTests(unittest.TestCase):
                     "skills/other: missing SKILL.md",
                 ])
 
+    def test_invalid_skill_source_prevents_rule_refresh(self):
+        with tempfile.TemporaryDirectory() as temp:
+            valid = Path(temp) / "demo"
+            invalid = Path(temp) / "other"
+            valid.mkdir()
+            invalid.mkdir()
+            (valid / "SKILL.md").write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            (invalid / "SKILL.md").write_text(
+                "---\nname: other\ndescription: Too short\n---\n\n# Other\n",
+                encoding="utf-8",
+            )
+            rule = valid / "rule.mdc"
+            stale = b"stale rule\r\n"
+            rule.write_bytes(stale)
+
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=[valid, invalid]), redirect_stderr(stderr):
+                self.assertEqual(main(["--refresh"]), 1)
+            self.assertIn("skills/other: description must be 20-1024 chars", stderr.getvalue())
+            self.assertEqual(rule.read_bytes(), stale)
+            self.assertFalse((invalid / "rule.mdc").exists())
+
     def test_refresh_preserves_colon_and_unicode_in_description(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "skills" / "demo"
