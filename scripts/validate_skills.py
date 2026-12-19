@@ -50,8 +50,14 @@ def validate(dirs, *, check_rules=True):
         rule = d / "rule.mdc"
         if not rule.exists():
             err(d.name, "missing rule.mdc (run: python3 scripts/build_cursor_rules.py)")
-        elif meta.get("description") and rule.read_text(encoding="utf-8") != render_cursor_rule(meta, body):
-            err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
+        elif meta.get("description"):
+            try:
+                content = rule.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                err(d.name, "rule.mdc is not valid UTF-8")
+                continue
+            if content != render_cursor_rule(meta, body):
+                err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
 
     return errors
 
