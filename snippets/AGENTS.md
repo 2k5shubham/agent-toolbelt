@@ -13,6 +13,17 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - Entry points: `[src/index.ts]`
 ```
 
+## Monorepo checks
+
+```markdown
+## Monorepo checks
+- Package path: [e.g. packages/web]
+- Package test command (run from that package): [e.g. npm test]
+- Integration command (run from the repository root): [e.g. npm run test:integration]
+- Run package checks first. If you change the root lockfile or shared code (e.g. a helper in packages/shared used by the web app and CLI), run the root integration command too.
+- Report which checks passed; list any skipped or failing checks and why.
+```
+
 ## Working agreement
 
 ```markdown
