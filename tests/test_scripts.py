@@ -33,6 +33,31 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("rule.mdc is out of date", validate([folder])[0])
             self.assertEqual(validate([folder], check_rules=False), [])
 
+    def test_unreadable_rule_does_not_hide_later_errors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            rule = folder / "rule.mdc"
+            rule.touch()
+            other = Path(temp) / "other"
+            other.mkdir()
+            read_text = Path.read_text
+
+            def read(path, *args, **kwargs):
+                if path == rule:
+                    raise PermissionError("access denied")
+                return read_text(path, *args, **kwargs)
+
+            with patch.object(Path, "read_text", read):
+                self.assertEqual(validate([folder, other]), [
+                    "skills/demo: rule.mdc: access denied",
+                    "skills/other: missing SKILL.md",
+                ])
+
     def test_refresh_preserves_matching_rule_and_repairs_changed_rules(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
