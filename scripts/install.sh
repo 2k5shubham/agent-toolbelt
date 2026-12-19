@@ -69,6 +69,10 @@ case "$target" in
     if [ "$project" -eq 1 ]; then
       dest="./.claude/skills"
     else
+      if [ -z "${HOME:-}" ]; then
+        echo "error: HOME is not set; set HOME or use --project for a local install" >&2
+        exit 1
+      fi
       dest="$HOME/.claude/skills"
     fi
     prepare_destination "$dest"
