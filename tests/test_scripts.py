@@ -83,6 +83,27 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(rule.read_bytes(), stale)
             self.assertFalse((invalid / "rule.mdc").exists())
 
+    def test_refresh_rejects_whitespace_only_skill_body(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            skill = folder / "SKILL.md"
+            rule = folder / "rule.mdc"
+            header = "---\nname: demo\ndescription: A fixture for validator tests\n---\n"
+            skill.write_text(header + "\n \t\n", encoding="utf-8")
+
+            with patch("validate_skills.skill_dirs", return_value=[folder]):
+                stderr = StringIO()
+                with redirect_stderr(stderr):
+                    self.assertEqual(main(["--refresh"]), 1)
+                self.assertIn("skills/demo: SKILL.md body is empty", stderr.getvalue())
+                self.assertFalse(rule.exists())
+
+                body = "# Demo\n"
+                skill.write_text(header + "\n" + body, encoding="utf-8")
+                self.assertEqual(main(["--refresh"]), 0)
+                self.assertIn(body.strip(), rule.read_text(encoding="utf-8"))
+
     def test_refresh_preserves_colon_and_unicode_in_description(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "skills" / "demo"
