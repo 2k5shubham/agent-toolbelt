@@ -1,15 +1,18 @@
 import os
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from skilllib import render_cursor_rule
-from validate_skills import validate
+from validate_skills import main, validate
 
 
 class ValidatorTests(unittest.TestCase):
@@ -29,6 +32,28 @@ class ValidatorTests(unittest.TestCase):
             rule.write_text("stale\n", encoding="utf-8")
             self.assertIn("rule.mdc is out of date", validate([folder])[0])
             self.assertEqual(validate([folder], check_rules=False), [])
+
+    def test_invalid_utf8_rule_does_not_stop_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            (folder / "rule.mdc").write_bytes(b"\xff")
+            other = Path(temp) / "other"
+            other.mkdir()
+
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=[folder, other]):
+                with redirect_stderr(stderr):
+                    self.assertEqual(main([]), 1)
+            message = stderr.getvalue()
+            self.assertIn("skills/demo: rule.mdc", message)
+            self.assertIn("UTF-8", message)
+            self.assertIn("skills/other: missing SKILL.md", message)
+            self.assertNotIn("Traceback", message)
 
     def test_missing_skill_and_empty_repository(self):
         with tempfile.TemporaryDirectory() as temp:
