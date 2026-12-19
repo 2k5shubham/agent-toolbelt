@@ -9,52 +9,73 @@ Checks:
   * body is not empty
   * rule.mdc exists and is in sync with SKILL.md
 """
+import argparse
 import sys
 from skilllib import skill_dirs, split_frontmatter, render_cursor_rule, NAME_RE
 
-errors = []
+def validate(dirs, *, check_rules=True):
+    errors = []
+
+    def err(skill, msg):
+        errors.append(f"skills/{skill}: {msg}")
+
+    if not dirs:
+        errors.append("no skills found in skills/")
+
+    for d in dirs:
+        f = d / "SKILL.md"
+        if not f.exists():
+            err(d.name, "missing SKILL.md")
+            continue
+        try:
+            meta, body = split_frontmatter(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            err(d.name, f"SKILL.md: {e}")
+            continue
+        for key in ("name", "description"):
+            if not meta.get(key):
+                err(d.name, f"frontmatter is missing required key '{key}'")
+        name = meta.get("name", "")
+        if name and not NAME_RE.match(name):
+            err(d.name, f"name '{name}' must be kebab-case (a-z, 0-9, hyphens)")
+        if name and name != d.name:
+            err(d.name, f"name '{name}' must match the folder name '{d.name}'")
+        desc = meta.get("description", "")
+        if desc and not 20 <= len(desc) <= 1024:
+            err(d.name, f"description must be 20-1024 chars (got {len(desc)})")
+        if not body.strip():
+            err(d.name, "SKILL.md body is empty")
+        if not check_rules:
+            continue
+        rule = d / "rule.mdc"
+        if not rule.exists():
+            err(d.name, "missing rule.mdc (run: python3 scripts/build_cursor_rules.py)")
+        elif meta.get("description") and rule.read_text(encoding="utf-8") != render_cursor_rule(meta, body):
+            err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
+
+    return errors
 
 
-def err(skill, msg):
-    errors.append(f"skills/{skill}: {msg}")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh", action="store_true",
+                        help="Validate sources, regenerate rules, then check them")
+    args = parser.parse_args(argv)
+    dirs = skill_dirs()
+    errors = validate(dirs, check_rules=not args.refresh)
+    if args.refresh and not errors:
+        for folder in dirs:
+            meta, body = split_frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
+            (folder / "rule.mdc").write_text(render_cursor_rule(meta, body), encoding="utf-8")
+        errors = validate(dirs)
+    if errors:
+        print("Skill validation failed:", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return 1
+    print(f"OK: {len(dirs)} skills validated")
+    return 0
 
 
-dirs = skill_dirs()
-if not dirs:
-    errors.append("no skills found in skills/")
-
-for d in dirs:
-    f = d / "SKILL.md"
-    if not f.exists():
-        err(d.name, "missing SKILL.md")
-        continue
-    try:
-        meta, body = split_frontmatter(f.read_text(encoding="utf-8"))
-    except ValueError as e:
-        err(d.name, f"SKILL.md: {e}")
-        continue
-    for key in ("name", "description"):
-        if not meta.get(key):
-            err(d.name, f"frontmatter is missing required key '{key}'")
-    name = meta.get("name", "")
-    if name and not NAME_RE.match(name):
-        err(d.name, f"name '{name}' must be kebab-case (a-z, 0-9, hyphens)")
-    if name and name != d.name:
-        err(d.name, f"name '{name}' must match the folder name '{d.name}'")
-    desc = meta.get("description", "")
-    if desc and not 20 <= len(desc) <= 1024:
-        err(d.name, f"description must be 20-1024 chars (got {len(desc)})")
-    if not body.strip():
-        err(d.name, "SKILL.md body is empty")
-    rule = d / "rule.mdc"
-    if not rule.exists():
-        err(d.name, "missing rule.mdc (run: python3 scripts/build_cursor_rules.py)")
-    elif meta.get("description") and rule.read_text(encoding="utf-8") != render_cursor_rule(meta, body):
-        err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
-
-if errors:
-    print("Skill validation failed:\n", file=sys.stderr)
-    for e in errors:
-        print(f"  - {e}", file=sys.stderr)
-    sys.exit(1)
-print(f"OK: {len(dirs)} skills validated")
+if __name__ == "__main__":
+    sys.exit(main())

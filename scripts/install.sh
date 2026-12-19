@@ -16,21 +16,53 @@ if [ ${#names[@]} -eq 0 ]; then
   for d in "$here"/skills/*/; do names+=("$(basename "$d")"); done
 fi
 
+# Validate the full list before making any changes.
+for n in "${names[@]}"; do
+  if [[ ! "$n" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! -d "$here/skills/$n" || -L "$here/skills/$n" ]]; then
+    echo "unknown skill: $n" >&2
+    exit 1
+  fi
+done
+
+prepare_destination() {
+  local output="$1"
+  if [ -L "$(dirname "$output")" ] || [ -L "$output" ]; then
+    echo "refusing to install into symlink: $output" >&2
+    return 1
+  fi
+  mkdir -p "$output"
+}
+
+copy_file() {
+  local source="$1" output="$2" temp
+  if [ -L "$output" ] || [ -d "$output" ]; then
+    echo "refusing to replace non-regular destination: $output" >&2
+    return 1
+  fi
+  temp="$(mktemp "$output.XXXXXX")"
+  if ! cp "$source" "$temp" || ! mv -f "$temp" "$output"; then
+    rm -f "$temp"
+    return 1
+  fi
+}
+
 case "$target" in
   claude)
     dest="$HOME/.claude/skills"; [ $project -eq 1 ] && dest="./.claude/skills"
-    mkdir -p "$dest"
+    prepare_destination "$dest"
     for n in "${names[@]}"; do
-      [ -d "$here/skills/$n" ] || { echo "unknown skill: $n" >&2; exit 1; }
-      rm -rf "$dest/$n"; mkdir -p "$dest/$n"
-      cp "$here/skills/$n/SKILL.md" "$dest/$n/SKILL.md"
+      if [ -L "$dest/$n" ]; then
+        echo "refusing to install into symlink: $dest/$n" >&2
+        exit 1
+      fi
+      mkdir -p "$dest/$n"
+      copy_file "$here/skills/$n/SKILL.md" "$dest/$n/SKILL.md"
       echo "installed $n -> $dest/$n"
     done ;;
   cursor)
-    dest="./.cursor/rules"; mkdir -p "$dest"
+    dest="./.cursor/rules"; prepare_destination "$dest"
     for n in "${names[@]}"; do
-      [ -d "$here/skills/$n" ] || { echo "unknown skill: $n" >&2; exit 1; }
-      cp "$here/skills/$n/rule.mdc" "$dest/$n.mdc"
+      copy_file "$here/skills/$n/rule.mdc" "$dest/$n.mdc"
       echo "installed $n -> $dest/$n.mdc"
     done ;;
   *) echo "usage: $0 claude|cursor [skill ...] [--project]" >&2; exit 2 ;;

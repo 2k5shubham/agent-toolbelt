@@ -16,5 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate SKILL.md frontmatter and Cursor rules
+      - name: Test validation and install scripts
+        run: python3 -m unittest discover -s tests
+      - name: Validate skill files and generated rules
         run: python3 scripts/validate_skills.py

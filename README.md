@@ -1,6 +1,6 @@
 # agent-toolbelt
 
-**Ready-to-use skills, rules and prompts that make AI coding agents (Claude Code, Cursor, Codex) better at everyday engineering work.**
+**Ready-to-use skills, rules and prompts that make AI coding agents better at everyday engineering work.**
 
 [![Validate skills](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -14,8 +14,8 @@ This repo is a small, curated, community-maintained set of those procedures. Eve
 
 - **Concrete**: ordered steps with real commands, not platitudes.
 - **Verifiable**: ends with a check or a defined output format.
-- **Agent-neutral**: the same content ships as a Claude Code skill (`SKILL.md`) and a Cursor rule (`rule.mdc`).
-- **Validated**: CI checks every skill's frontmatter and that the Cursor rule is in sync.
+- **Agent-neutral**: the same content ships as a skill file (`SKILL.md`) and a generated rule (`rule.mdc`).
+- **Validated**: CI checks every skill's frontmatter and that the generated rule is in sync.
 
 ## Install
 
@@ -26,7 +26,7 @@ git clone https://github.com/metraflaxtech-png/agent-toolbelt.git
 cd agent-toolbelt
 ```
 
-### Claude Code
+### Install skill files
 
 ```bash
 # all skills, for every project (~/.claude/skills)
@@ -39,9 +39,9 @@ cd agent-toolbelt
 ./scripts/install.sh claude --project
 ```
 
-Or copy a folder by hand: `cp -r skills/code-review ~/.claude/skills/`. Claude picks a skill by its `description`, or you can ask for it by name ("use the code-review skill on my staged changes").
+Or copy a folder by hand: `cp -r skills/code-review ~/.claude/skills/`. Agents can pick a skill by its `description`, or you can ask for it by name ("use the code-review skill on my staged changes").
 
-### Cursor
+### Install project rules
 
 Run this inside your project:
 
@@ -50,9 +50,9 @@ Run this inside your project:
 /path/to/agent-toolbelt/scripts/install.sh cursor commit-message
 ```
 
-This copies `rule.mdc` files into `.cursor/rules/`. They are "agent requested" rules: Cursor attaches one when its description matches your request, or you can `@`-mention it.
+This copies `rule.mdc` files into `.cursor/rules/`. They are "agent requested" rules: The editor attaches one when its description matches your request, or you can `@`-mention it.
 
-### Any other agent (Codex, Copilot, Aider, ...)
+### Use project instructions
 
 Paste the body of a `SKILL.md` into your `AGENTS.md`, or start from [`snippets/AGENTS.md`](snippets/AGENTS.md) for ready-made project-instructions blocks.
 
@@ -84,8 +84,8 @@ Each skill folder contains:
 
 ```
 skills/<name>/
-  SKILL.md    # Claude Code skill (source of truth)
-  rule.mdc    # Cursor rule, generated from SKILL.md
+  SKILL.md    # Skill file (source of truth)
+  rule.mdc    # Rule, generated from SKILL.md
 ```
 
 ## Contributing
@@ -94,7 +94,7 @@ Contributions are what make this useful, and the easiest first PR is one new ski
 
 1. Pick an idea from the [good first issues](https://github.com/metraflaxtech-png/agent-toolbelt/labels/good%20first%20issue) or propose your own.
 2. Follow the template in [CONTRIBUTING.md](CONTRIBUTING.md).
-3. Run `python3 scripts/build_cursor_rules.py && python3 scripts/validate_skills.py`.
+3. Run `python3 scripts/validate_skills.py --refresh`.
 4. Open a PR. CI runs the same checks.
 
 Questions or ideas? Start a [discussion](https://github.com/metraflaxtech-png/agent-toolbelt/discussions). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -113,12 +113,10 @@ Thanks to everyone who has contributed:
 ## More from metraflaxtech-png
 
 - [llm-output-extract](https://github.com/metraflaxtech-png/llm-output-extract): extract and validate structured output from LLM replies (Markdown fences, broken JSON, XML/tool-call tags, JSON Schema checks)
-- [claude-code-subagents](https://github.com/metraflaxtech-png/claude-code-subagents): ready-to-use Claude Code subagents (code-reviewer, test-writer, doc-updater, debugger, security-auditor) plus a subagent front matter linter
-- [claude-code-hooks-starter](https://github.com/metraflaxtech-png/claude-code-hooks-starter): tested Claude Code hooks that block secret-file edits, auto-format after edits, and run tests on Stop
 - [mcp-server-test-runner](https://github.com/metraflaxtech-png/mcp-server-test-runner): MCP server that lets AI coding agents run your tests (pytest, go test, cargo, Jest, Vitest) and get structured failures
 - [prompttest](https://github.com/metraflaxtech-png/prompttest): regression-test LLM prompts with YAML suites in CI
-- [mcp-server-repo-context](https://github.com/metraflaxtech-png/mcp-server-repo-context): MCP server giving Claude Code and Cursor token-budgeted repo context
-- [agents-md-sync](https://github.com/metraflaxtech-png/agents-md-sync): one source for AGENTS.md, CLAUDE.md, Cursor rules, and Copilot instructions
+- [mcp-server-repo-context](https://github.com/metraflaxtech-png/mcp-server-repo-context): MCP server giving coding agents token-budgeted repo context
+- [agents-md-sync](https://github.com/metraflaxtech-png/agents-md-sync): sync project instructions from one source
 - [mcp-server-docs-search](https://github.com/metraflaxtech-png/mcp-server-docs-search): MCP server that lets AI agents search your local Markdown docs
 - [llm-tool-schema-lint](https://github.com/metraflaxtech-png/llm-tool-schema-lint): lint LLM function-calling and MCP tool schemas before your model sees them
 - [mcp-server-git-history](https://github.com/metraflaxtech-png/mcp-server-git-history): MCP server giving AI coding agents read-only git history (blame, line history, churn)

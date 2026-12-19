@@ -1,0 +1,77 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from skilllib import render_cursor_rule
+from validate_skills import validate
+
+
+class ValidatorTests(unittest.TestCase):
+    def test_valid_skill_and_stale_generated_rule(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            description = "A fixture for validator tests"
+            body = "# Demo\n"
+            (folder / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: {description}\n---\n\n{body}",
+                encoding="utf-8",
+            )
+            rule = folder / "rule.mdc"
+            rule.write_text(render_cursor_rule({"description": description}, body), encoding="utf-8")
+            self.assertEqual(validate([folder]), [])
+            rule.write_text("stale\n", encoding="utf-8")
+            self.assertIn("rule.mdc is out of date", validate([folder])[0])
+            self.assertEqual(validate([folder], check_rules=False), [])
+
+    def test_missing_skill_and_empty_repository(self):
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertIn("missing SKILL.md", validate([Path(temp)])[0])
+        self.assertEqual(validate([]), ["no skills found in skills/"])
+
+
+@unittest.skipUnless(os.name == "posix", "installer requires Bash")
+class InstallerTests(unittest.TestCase):
+    def test_reinstall_preserves_existing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            skill = Path(temp) / ".claude" / "skills" / "code-review"
+            skill.mkdir(parents=True)
+            note = skill / "note.txt"
+            note.write_text("keep me\n")
+            subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "claude", "--project", "code-review"],
+                cwd=temp, check=True, capture_output=True,
+            )
+            self.assertEqual(note.read_text(), "keep me\n")
+            self.assertEqual((skill / "SKILL.md").read_bytes(),
+                             (ROOT / "skills" / "code-review" / "SKILL.md").read_bytes())
+
+    def test_invalid_skill_leaves_project_unmodified(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "cursor", "code-review", "Unknown"],
+                cwd=temp, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("unknown skill", result.stderr)
+            self.assertFalse((Path(temp) / ".cursor").exists())
+
+    def test_project_install_does_not_follow_destination_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "project"
+            project.mkdir()
+            elsewhere = Path(temp) / "elsewhere"
+            elsewhere.mkdir()
+            (project / ".cursor").symlink_to(elsewhere, target_is_directory=True)
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "cursor", "code-review"],
+                cwd=project, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(list(elsewhere.iterdir()), [])
