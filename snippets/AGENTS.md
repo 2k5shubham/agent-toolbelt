@@ -43,6 +43,15 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - New behavior needs a test; bug fixes need a regression test.
 ```
 
+## Deterministic tests
+
+```markdown
+## Deterministic tests
+- Clock: `[clock fixture]` — freeze time or pass a clock into code under test.
+- Random seed: `[test seed]` — set it explicitly and report it when a test fails.
+- Network fixtures: `[fixture path]` — block live network calls in unit tests.
+```
+
 ## Database-backed tests
 
 ```markdown
