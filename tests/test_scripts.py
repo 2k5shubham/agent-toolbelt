@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from contextlib import redirect_stderr
 from io import StringIO
@@ -236,6 +237,36 @@ class ValidatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             self.assertIn("missing SKILL.md", validate([Path(temp)])[0])
         self.assertEqual(validate([]), ["no skills found in skills/"])
+
+
+class BuildCursorRulesImportTests(unittest.TestCase):
+    def test_import_and_reload_do_not_build_or_touch_generated_rules(self):
+        generated = sorted((ROOT / "skills").glob("*/rule.mdc"))
+        self.assertTrue(generated, "expected committed rule.mdc fixtures")
+        before = {path: path.stat().st_mtime_ns for path in generated}
+
+        name = "build_cursor_rules_import_probe"
+        self.addCleanup(sys.modules.pop, name, None)
+        self.addCleanup(sys.modules.pop, "build_cursor_rules", None)
+
+        spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "build_cursor_rules.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+
+        with patch("skilllib.skill_dirs", return_value=[]) as skill_dirs_mock:
+            spec.loader.exec_module(module)
+            skill_dirs_mock.assert_not_called()
+            self.assertTrue(callable(module.main))
+
+            # Re-execute the module source as a reload (importlib.reload would
+            # re-resolve the probe name through sys.path and fail to find it).
+            reloaded = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(reloaded)
+            skill_dirs_mock.assert_not_called()
+
+        self.assertEqual({path: path.stat().st_mtime_ns for path in generated}, before)
+        self.assertEqual(module.__name__, name)
+        self.assertEqual(reloaded.__name__, name)
 
 
 @unittest.skipUnless(os.name == "posix", "installer requires Bash")
