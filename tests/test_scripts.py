@@ -211,3 +211,18 @@ class InstallerTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 1)
             self.assertEqual(list(elsewhere.iterdir()), [])
+
+    def test_cursor_install_from_project_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "my project"
+            project.mkdir()
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "cursor", "code-review"],
+                cwd=project, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            installed = project / ".cursor" / "rules" / "code-review.mdc"
+            self.assertEqual(installed.read_bytes(),
+                             (ROOT / "skills" / "code-review" / "rule.mdc").read_bytes())
+            self.assertEqual([path.name for path in (project / ".cursor" / "rules").iterdir()],
+                             ["code-review.mdc"])
