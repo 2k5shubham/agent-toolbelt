@@ -55,6 +55,37 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("skills/other: missing SKILL.md", message)
             self.assertNotIn("Traceback", message)
 
+    def test_unreadable_skill_does_not_stop_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            source = folder / "SKILL.md"
+            source.touch()
+            other = Path(temp) / "other"
+            other.mkdir()
+
+            with patch.object(Path, "read_text", side_effect=OSError("read failed")):
+                errors = validate([folder, other])
+            self.assertIn("skills/demo: SKILL.md: read failed", errors)
+            self.assertIn("skills/other: missing SKILL.md", errors)
+
+    def test_skill_becomes_unreadable_during_refresh(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            source = folder / "SKILL.md"
+            source.write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            stderr = StringIO()
+            reads = [source.read_text(encoding="utf-8"), OSError("read failed")]
+            with patch("validate_skills.skill_dirs", return_value=[folder]), redirect_stderr(stderr):
+                with patch.object(Path, "read_text", side_effect=reads):
+                    self.assertEqual(main(["--refresh"]), 1)
+            self.assertIn("skills/demo: SKILL.md: read failed", stderr.getvalue())
+            self.assertFalse((folder / "rule.mdc").exists())
+
     def test_missing_skill_and_empty_repository(self):
         with tempfile.TemporaryDirectory() as temp:
             self.assertIn("missing SKILL.md", validate([Path(temp)])[0])

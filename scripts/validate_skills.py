@@ -29,7 +29,7 @@ def validate(dirs, *, check_rules=True):
             continue
         try:
             meta, body = split_frontmatter(f.read_text(encoding="utf-8"))
-        except ValueError as e:
+        except (OSError, ValueError) as e:
             err(d.name, f"SKILL.md: {e}")
             continue
         for key in ("name", "description"):
@@ -71,9 +71,14 @@ def main(argv=None):
     errors = validate(dirs, check_rules=not args.refresh)
     if args.refresh and not errors:
         for folder in dirs:
-            meta, body = split_frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
+            try:
+                meta, body = split_frontmatter((folder / "SKILL.md").read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                errors.append(f"skills/{folder.name}: SKILL.md: {e}")
+                continue
             (folder / "rule.mdc").write_text(render_cursor_rule(meta, body), encoding="utf-8")
-        errors = validate(dirs)
+        if not errors:
+            errors = validate(dirs)
     if errors:
         print("Skill validation failed:", file=sys.stderr)
         for error in errors:
