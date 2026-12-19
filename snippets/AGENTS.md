@@ -24,6 +24,17 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - Report which checks passed; list any skipped or failing checks and why.
 ```
 
+## Generated files
+
+```markdown
+## Generated files
+- Source: `[source path]`
+- Regenerate (from the repository root): `[generator command]`
+- Verify (from the repository root): `[check command]`
+- Edit the source, not the generated output. Regenerate after changing the source.
+- Review the generated diff for unexpected changes before committing, then run the check command.
+```
+
 ## Working agreement
 
 ```markdown
