@@ -49,7 +49,7 @@ def validate(dirs, *, check_rules=True):
             continue
         rule = d / "rule.mdc"
         if not rule.exists():
-            err(d.name, "missing rule.mdc (run: python3 scripts/build_cursor_rules.py)")
+            err(d.name, "missing rule.mdc (run: python3 scripts/validate_skills.py --refresh)")
         elif meta.get("description"):
             try:
                 content = rule.read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ def validate(dirs, *, check_rules=True):
                 err(d.name, f"rule.mdc: {e}")
                 continue
             if content != render_cursor_rule(meta, body):
-                err(d.name, "rule.mdc is out of date (run: python3 scripts/build_cursor_rules.py)")
+                err(d.name, "rule.mdc is out of date (run: python3 scripts/validate_skills.py --refresh)")
 
     return errors
 

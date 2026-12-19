@@ -54,6 +54,39 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("rule.mdc is out of date", validate([folder])[0])
             self.assertEqual(validate([folder], check_rules=False), [])
 
+    def test_rule_errors_point_at_refresh_command(self):
+        refresh = "python3 scripts/validate_skills.py --refresh"
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            skill = folder / "SKILL.md"
+            rule = folder / "rule.mdc"
+            skill.write_text(
+                "---\nname: demo\ndescription: A fixture for validator tests\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+
+            missing = validate([folder])
+            self.assertEqual(len(missing), 1)
+            self.assertIn("missing rule.mdc", missing[0])
+            self.assertIn(refresh, missing[0])
+            self.assertNotIn("build_cursor_rules.py", missing[0])
+
+            rule.write_text("stale\n", encoding="utf-8")
+            stale = validate([folder])
+            self.assertEqual(len(stale), 1)
+            self.assertIn("rule.mdc is out of date", stale[0])
+            self.assertIn(refresh, stale[0])
+            self.assertNotIn("build_cursor_rules.py", stale[0])
+            self.assertNotEqual(missing[0], stale[0])
+
+            before = {path: path.read_bytes() for path in (skill, rule)}
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=[folder]), redirect_stderr(stderr):
+                self.assertEqual(main([]), 1)
+            self.assertIn("rule.mdc is out of date", stderr.getvalue())
+            self.assertEqual({path: path.read_bytes() for path in (skill, rule)}, before)
+
     def test_unreadable_rule_does_not_hide_later_errors(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
