@@ -2,6 +2,8 @@
 
 **Ready-to-use skills, rules and prompts that make AI coding agents better at everyday engineering work.**
 
+First PR? Pick a [good first issue](https://github.com/metraflaxtech-png/agent-toolbelt/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee). Most are about 15 minutes.
+
 [![Validate skills](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
