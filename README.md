@@ -117,13 +117,6 @@ Contributions are what make this useful, and the easiest first PR is one new ski
 
 Questions or ideas? Start a [discussion](https://github.com/metraflaxtech-png/agent-toolbelt/discussions). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Contributors
-
-Thanks to everyone who has contributed:
-
-- [@DAONLYGREATMAN](https://github.com/DAONLYGREATMAN) — `api-design-review`, `error-handling-review`, `add-logging-and-observability`, and `dockerfile-review` skills
-- [@s1reyash](https://github.com/s1reyash) — `flaky-test-investigation` skill
-
 ## License
 
 [MIT](LICENSE) © 2026 Sangram More
@@ -138,3 +131,21 @@ Thanks to everyone who has contributed:
 - [mcp-server-docs-search](https://github.com/metraflaxtech-png/mcp-server-docs-search): MCP server that lets AI agents search your local Markdown docs
 - [llm-tool-schema-lint](https://github.com/metraflaxtech-png/llm-tool-schema-lint): lint LLM function-calling and MCP tool schemas before your model sees them
 - [mcp-server-git-history](https://github.com/metraflaxtech-png/mcp-server-git-history): MCP server giving AI coding agents read-only git history (blame, line history, churn)
+
+## Contributors
+
+Thanks to everyone who has had a pull request merged.
+
+- [@AAD0098](https://github.com/AAD0098)
+- [@Brilliancoder](https://github.com/Brilliancoder)
+- [@DAONLYGREATMAN](https://github.com/DAONLYGREATMAN)
+- [@exitliqllm](https://github.com/exitliqllm)
+- [@Ganeshredd](https://github.com/Ganeshredd)
+- [@ImagineNotChetng](https://github.com/ImagineNotChetng)
+- [@limeefun](https://github.com/limeefun)
+- [@respawnsaad](https://github.com/respawnsaad)
+- [@s1reyash](https://github.com/s1reyash)
+- [@SatriaBagusNurhadianto](https://github.com/SatriaBagusNurhadianto)
+- [@Shanky085](https://github.com/Shanky085)
+- [@vashisht-k](https://github.com/vashisht-k)
+- [@VENKATESH7569](https://github.com/VENKATESH7569)
