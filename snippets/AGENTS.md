@@ -42,3 +42,15 @@ Copy the blocks you want into your project's `AGENTS.md` (or `CLAUDE.md`). Edit 
 - Handle errors explicitly; do not swallow exceptions.
 - New behavior needs a test; bug fixes need a regression test.
 ```
+
+## Database-backed tests
+
+```markdown
+## Database-backed tests
+- Test database URL: `[TEST_DATABASE_URL]` (placeholder; never point tests at a production or shared database)
+- Setup: `[setup command, e.g. create and migrate the test database]`
+- Reset between runs: `[reset command, e.g. truncate tables or restore a fixture snapshot]`
+- Use an isolated test database that only this test run writes to. If isolation cannot be confirmed, stop and say so instead of running the tests.
+- Run setup before the tests and reset after them, so each run starts from a known state.
+- If the database tests could not run (database unavailable, setup failed, or URL not set), report that plainly with the reason. Do not report the suite as passing.
+```
