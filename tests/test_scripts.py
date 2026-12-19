@@ -133,6 +133,23 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("skills/demo: SKILL.md: read failed", errors)
             self.assertIn("skills/other: missing SKILL.md", errors)
 
+    def test_invalid_utf8_skill_reports_both_source_errors_without_traceback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            (folder / "SKILL.md").write_bytes(b"\xff")
+            other = Path(temp) / "other"
+            other.mkdir()
+
+            stderr = StringIO()
+            with patch("validate_skills.skill_dirs", return_value=[folder, other]), redirect_stderr(stderr):
+                self.assertEqual(main([]), 1)
+            errors = stderr.getvalue()
+            self.assertIn("skills/demo: SKILL.md:", errors)
+            self.assertIn("utf-8", errors.lower())
+            self.assertIn("skills/other: missing SKILL.md", errors)
+            self.assertNotIn("Traceback", errors)
+
     def test_skill_becomes_unreadable_during_refresh(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
