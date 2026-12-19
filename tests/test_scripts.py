@@ -104,6 +104,25 @@ class ValidatorTests(unittest.TestCase):
                 self.assertEqual(main(["--refresh"]), 0)
                 self.assertIn(body.strip(), rule.read_text(encoding="utf-8"))
 
+    def test_refresh_from_crlf_skill_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            description = "A fixture for validator tests"
+            body = "# Demo\n"
+            (folder / "SKILL.md").write_bytes(
+                f"---\r\nname: demo\r\ndescription: {description}\r\n---\r\n\r\n{body}".encode("utf-8")
+            )
+            rule = folder / "rule.mdc"
+
+            with patch("validate_skills.skill_dirs", return_value=[folder]):
+                self.assertEqual(main(["--refresh"]), 0)
+                content = rule.read_text(encoding="utf-8")
+                self.assertEqual(content, render_cursor_rule({"description": description}, body))
+                self.assertIn(description, content)
+                self.assertIn(body.strip(), content)
+                self.assertEqual(main([]), 0)
+
     def test_refresh_preserves_colon_and_unicode_in_description(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "skills" / "demo"
