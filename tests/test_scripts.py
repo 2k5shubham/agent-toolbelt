@@ -291,6 +291,16 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("missing SKILL.md", validate([Path(temp)])[0])
         self.assertEqual(validate([]), ["no skills found in skills/"])
 
+    def test_validation_works_outside_checkout_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "validate_skills.py")],
+                cwd=temp, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("skills validated", result.stdout)
+            self.assertEqual(list(Path(temp).iterdir()), [])
+
 
 class BuildCursorRulesImportTests(unittest.TestCase):
     def test_import_and_reload_do_not_build_or_touch_generated_rules(self):
