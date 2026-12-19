@@ -337,6 +337,22 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual(result.stderr, "")
             self.assertEqual(list(Path(temp).iterdir()), [])
 
+    def test_usage_errors_exit_without_writing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for label, args in (
+                ("no arguments", []),
+                ("unknown target", ["unknown"]),
+            ):
+                with self.subTest(case=label):
+                    result = subprocess.run(
+                        ["bash", str(ROOT / "scripts" / "install.sh"), *args],
+                        cwd=temp, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn("usage:", result.stderr)
+                    self.assertEqual(result.stdout, "")
+                    self.assertEqual(list(Path(temp).iterdir()), [])
+
     def test_reinstall_preserves_existing_files(self):
         with tempfile.TemporaryDirectory() as temp:
             skill = Path(temp) / ".claude" / "skills" / "code-review"
