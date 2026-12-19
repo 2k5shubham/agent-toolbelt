@@ -1,6 +1,6 @@
 import importlib.util
 import os
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 import subprocess
@@ -300,6 +300,32 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("skills validated", result.stdout)
             self.assertEqual(list(Path(temp).iterdir()), [])
+
+
+class BuildCursorRulesTests(unittest.TestCase):
+    def test_main_builds_only_the_discovered_skill(self):
+        import build_cursor_rules
+
+        def rule_times():
+            return {p: p.stat().st_mtime_ns for p in (ROOT / "skills").glob("*/rule.mdc")}
+
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            meta = {"name": "demo", "description": "Build a temporary Cursor rule"}
+            body = "# Demo\n"
+            (folder / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: {meta['description']}\n---\n\n{body}",
+                encoding="utf-8",
+            )
+            before = rule_times()
+            stdout = StringIO()
+            with patch("build_cursor_rules.skill_dirs", return_value=[folder]), redirect_stdout(stdout):
+                build_cursor_rules.main()
+
+            self.assertEqual((folder / "rule.mdc").read_text(encoding="utf-8"), render_cursor_rule(meta, body))
+            self.assertEqual(stdout.getvalue(), "wrote demo/rule.mdc\n")
+            self.assertEqual(rule_times(), before)
 
 
 class BuildCursorRulesImportTests(unittest.TestCase):
