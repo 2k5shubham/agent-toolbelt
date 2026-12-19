@@ -58,6 +58,20 @@ class ValidatorTests(unittest.TestCase):
                     "skills/other: missing SKILL.md",
                 ])
 
+    def test_refresh_preserves_colon_and_unicode_in_description(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "skills" / "demo"
+            folder.mkdir(parents=True)
+            description = "Review CLI output: keep café labels readable"
+            (folder / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: {description}\n---\n\n# Demo\n",
+                encoding="utf-8",
+            )
+            with patch("validate_skills.skill_dirs", return_value=[folder]):
+                self.assertEqual(main(["--refresh"]), 0)
+                self.assertIn(description, (folder / "rule.mdc").read_text(encoding="utf-8"))
+                self.assertEqual(main([]), 0)
+
     def test_refresh_preserves_matching_rule_and_repairs_changed_rules(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
