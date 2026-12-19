@@ -133,6 +133,36 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual((skill / "SKILL.md").read_bytes(),
                              (ROOT / "skills" / "code-review" / "SKILL.md").read_bytes())
 
+    def test_project_install_does_not_require_home(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = os.environ.copy()
+            env.pop("HOME", None)
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "claude", "--project", "code-review"],
+                cwd=temp, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            installed = Path(temp) / ".claude" / "skills" / "code-review" / "SKILL.md"
+            self.assertEqual(installed.read_bytes(),
+                             (ROOT / "skills" / "code-review" / "SKILL.md").read_bytes())
+
+    def test_global_install_still_uses_home(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "project"
+            project.mkdir()
+            home = Path(temp) / "home"
+            home.mkdir()
+            env = dict(os.environ, HOME=str(home))
+            result = subprocess.run(
+                ["bash", str(ROOT / "scripts" / "install.sh"), "claude", "code-review"],
+                cwd=project, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            installed = home / ".claude" / "skills" / "code-review" / "SKILL.md"
+            self.assertEqual(installed.read_bytes(),
+                             (ROOT / "skills" / "code-review" / "SKILL.md").read_bytes())
+            self.assertFalse((project / ".claude").exists())
+
     def test_invalid_skill_leaves_project_unmodified(self):
         with tempfile.TemporaryDirectory() as temp:
             result = subprocess.run(

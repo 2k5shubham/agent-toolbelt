@@ -48,7 +48,11 @@ copy_file() {
 
 case "$target" in
   claude)
-    dest="$HOME/.claude/skills"; [ $project -eq 1 ] && dest="./.claude/skills"
+    if [ "$project" -eq 1 ]; then
+      dest="./.claude/skills"
+    else
+      dest="$HOME/.claude/skills"
+    fi
     prepare_destination "$dest"
     for n in "${names[@]}"; do
       if [ -L "$dest/$n" ]; then
