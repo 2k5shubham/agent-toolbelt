@@ -1,12 +1,28 @@
-# agent-toolbelt
+<div align="center">
 
-**Ready-to-use skills, rules and prompts that make AI coding agents better at everyday engineering work.**
+<h1><img src="assets/mark.svg" width="42" alt=""> agent-toolbelt</h1>
 
-First PR? Pick a [good first issue](https://github.com/metraflaxtech-png/agent-toolbelt/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee). Most are about 15 minutes.
+<a href="https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml"><img alt="Validate skills on main" src="https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml/badge.svg?branch=main"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+<a href=".github/workflows/validate-skills.yml"><img alt="CI runs on Python 3.12 and Linux" src="https://img.shields.io/badge/CI%20runtime-Python%203.12%20%7C%20Linux-413075.svg"></a>
 
-[![Validate skills](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/metraflaxtech-png/agent-toolbelt/actions/workflows/validate-skills.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<p><strong>Give coding agents a checklist worth following.</strong></p>
+
+<img src="assets/hero.svg" alt="A terminal checks the skill files and generated rules, then reports 19 skills validated." width="960">
+
+</div>
+
+A curated set of reusable skills and project instructions for coding agents. Each skill spells out what to inspect, what to do, and how to verify the result.
+
+## 30-second quickstart
+
+```bash
+git clone https://github.com/metraflaxtech-png/agent-toolbelt.git
+cd agent-toolbelt
+python3 scripts/validate_skills.py --refresh
+```
+
+Start with the [code review skill](skills/code-review/SKILL.md) or [project instruction snippets](snippets/AGENTS.md). First PR? Pick an [open starter issue](https://github.com/metraflaxtech-png/agent-toolbelt/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee).
 
 ## Why this exists
 
