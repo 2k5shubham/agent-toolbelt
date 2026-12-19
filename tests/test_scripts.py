@@ -348,6 +348,24 @@ class InstallerTests(unittest.TestCase):
                              (ROOT / "skills" / "code-review" / "SKILL.md").read_bytes())
             self.assertFalse((project / ".claude").exists())
 
+    def test_global_install_without_home_explains_the_problem(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for label, home in (("unset", None), ("empty", "")):
+                with self.subTest(home=label):
+                    env = os.environ.copy()
+                    if home is None:
+                        env.pop("HOME", None)
+                    else:
+                        env["HOME"] = home
+                    result = subprocess.run(
+                        ["bash", str(ROOT / "scripts" / "install.sh"), "claude", "code-review"],
+                        cwd=temp, env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("HOME", result.stderr)
+                    self.assertIn("--project", result.stderr)
+                    self.assertEqual(list(Path(temp).iterdir()), [])
+
     def test_invalid_skill_leaves_project_unmodified(self):
         with tempfile.TemporaryDirectory() as temp:
             result = subprocess.run(
