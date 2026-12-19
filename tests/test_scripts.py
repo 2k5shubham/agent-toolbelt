@@ -33,6 +33,31 @@ class ValidatorTests(unittest.TestCase):
             self.assertIn("rule.mdc is out of date", validate([folder])[0])
             self.assertEqual(validate([folder], check_rules=False), [])
 
+    def test_refresh_preserves_matching_rule_and_repairs_changed_rules(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            description = "A fixture for validator tests"
+            body = "# Demo\n"
+            (folder / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: {description}\n---\n\n{body}",
+                encoding="utf-8",
+            )
+            rule = folder / "rule.mdc"
+            expected = render_cursor_rule({"description": description}, body)
+            with patch("validate_skills.skill_dirs", return_value=[folder]):
+                for initial in (None, b"old rule", "café".encode("latin-1")):
+                    with self.subTest(initial=initial):
+                        if initial is not None:
+                            rule.write_bytes(initial)
+                        self.assertEqual(main(["--refresh"]), 0)
+                        self.assertEqual(rule.read_text(encoding="utf-8"), expected)
+
+                os.utime(rule, (1_000_000_000, 1_000_000_000))
+                before = rule.stat().st_mtime_ns
+                self.assertEqual(main(["--refresh"]), 0)
+                self.assertEqual(rule.stat().st_mtime_ns, before)
+
     def test_invalid_utf8_rule_does_not_stop_validation(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
