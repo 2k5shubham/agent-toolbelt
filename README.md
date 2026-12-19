@@ -153,6 +153,7 @@ Thanks to everyone who has had a pull request merged.
 - [@DAONLYGREATMAN](https://github.com/DAONLYGREATMAN)
 - [@exitliqllm](https://github.com/exitliqllm)
 - [@Ganeshredd](https://github.com/Ganeshredd)
+- [@HarshavardhanreddyR](https://github.com/HarshavardhanreddyR)
 - [@ImagineNotChetng](https://github.com/ImagineNotChetng)
 - [@limeefun](https://github.com/limeefun)
 - [@Mr-Neutr0n](https://github.com/Mr-Neutr0n)
