@@ -17,6 +17,26 @@ from validate_skills import main, validate
 
 
 class ValidatorTests(unittest.TestCase):
+    def test_description_length_boundaries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "demo"
+            folder.mkdir()
+            body = "# Demo\n"
+            for length in (19, 20, 1024, 1025):
+                with self.subTest(length=length):
+                    description = "x" * length
+                    (folder / "SKILL.md").write_text(
+                        f"---\nname: demo\ndescription: {description}\n---\n\n{body}",
+                        encoding="utf-8",
+                    )
+                    (folder / "rule.mdc").write_text(
+                        render_cursor_rule({"description": description}, body), encoding="utf-8"
+                    )
+                    expected = [] if length in (20, 1024) else [
+                        f"skills/demo: description must be 20-1024 chars (got {length})"
+                    ]
+                    self.assertEqual(validate([folder]), expected)
+
     def test_valid_skill_and_stale_generated_rule(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "demo"
