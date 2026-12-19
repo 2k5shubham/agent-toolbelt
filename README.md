@@ -145,6 +145,8 @@ Questions or ideas? Start a [discussion](https://github.com/metraflaxtech-png/ag
 Thanks to everyone who has had a pull request merged.
 
 - [@AAD0098](https://github.com/AAD0098)
+- [@Aaryanvyas](https://github.com/Aaryanvyas)
+- [@akshaytheflash](https://github.com/akshaytheflash)
 - [@AnkitPandit120](https://github.com/AnkitPandit120)
 - [@Ash1-gif](https://github.com/Ash1-gif)
 - [@Brilliancoder](https://github.com/Brilliancoder)
@@ -153,6 +155,7 @@ Thanks to everyone who has had a pull request merged.
 - [@Ganeshredd](https://github.com/Ganeshredd)
 - [@ImagineNotChetng](https://github.com/ImagineNotChetng)
 - [@limeefun](https://github.com/limeefun)
+- [@Mr-Neutr0n](https://github.com/Mr-Neutr0n)
 - [@musaaak](https://github.com/musaaak)
 - [@respawnsaad](https://github.com/respawnsaad)
 - [@s1reyash](https://github.com/s1reyash)
