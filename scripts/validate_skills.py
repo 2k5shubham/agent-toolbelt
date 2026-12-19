@@ -76,7 +76,14 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 errors.append(f"skills/{folder.name}: SKILL.md: {e}")
                 continue
-            (folder / "rule.mdc").write_text(render_cursor_rule(meta, body), encoding="utf-8")
+            rule = folder / "rule.mdc"
+            rendered = render_cursor_rule(meta, body)
+            try:
+                if rule.read_text(encoding="utf-8") == rendered:
+                    continue
+            except (FileNotFoundError, UnicodeDecodeError):
+                pass
+            rule.write_text(rendered, encoding="utf-8")
         if not errors:
             errors = validate(dirs)
     if errors:
